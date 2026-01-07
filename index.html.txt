@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive PIP Form</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+input, textarea { width: 100%; margin-bottom: 10px; padding: 8px; font-size: 14px; }
+button { padding: 10px 20px; font-size: 16px; margin-right: 10px; cursor: pointer; }
+.success { color: green; font-weight: bold; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>Performance Improvement Plan</h1>
+
+<form id="pip-form">
+  <label>Employee Name *</label>
+  <input type="text" id="employee_name" name="employee_name" required>
+
+  <label>Job Title *</label>
+  <input type="text" id="job_title" name="job_title" required>
+
+  <label>Department *</label>
+  <input type="text" id="department" name="department" required>
+
+  <label>Manager Name *</label>
+  <input type="text" id="manager_name" name="manager_name" required>
+
+  <label>PIP Date *</label>
+  <input type="date" id="pip_date" name="pip_date" required>
+
+  <label>Description of Performance Issues *</label>
+  <textarea id="performance_concerns" name="performance_concerns" required></textarea>
+
+  <label>Performance Expectations *</label>
+  <textarea id="performance_expectations" name="performance_expectations" required></textarea>
+
+  <label>Required Improvement Actions *</label>
+  <textarea id="required_actions" name="required_actions" required></textarea>
+
+  <label>Support & Resources *</label>
+  <textarea id="support_resources" name="support_resources" required></textarea>
+
+  <label>PIP Duration *</label>
+  <input type="text" id="review_period" name="review_period" required>
+
+  <label>Scheduled Check-In Dates *</label>
+  <input type="text" id="checkin_dates" name="checkin_dates" required>
+
+  <label>Consequences of Not Meeting Expectations *</label>
+  <textarea id="consequences" name="consequences" required></textarea>
+
+  <button type="button" id="save-btn">Save PIP</button>
+  <button type="button" id="download-btn">Download PDF</button>
+</form>
+
+<div class="success" id="save-msg" style="display:none;">✓ Form saved!</div>
+
+<script>
+// --- Auto-save to local storage ---
+const form = document.getElementById('pip-form');
+const fields = Array.from(form.elements).filter(el => el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+
+// Load saved data on page load
+window.addEventListener('load', () => {
+  fields.forEach(field => {
+    const saved = localStorage.getItem(field.id);
+    if (saved) field.value = saved;
+  });
+});
+
+// Save data as user types
+fields.forEach(field => {
+  field.addEventListener('input', () => {
+    localStorage.setItem(field.id, field.value);
+  });
+});
+
+// Optional "Save" button for user confirmation
+document.getElementById('save-btn').addEventListener('click', () => {
+  fields.forEach(field => localStorage.setItem(field.id, field.value));
+  const msg = document.getElementById('save-msg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 2000);
+});
+
+// --- Download PDF ---
+document.getElementById('download-btn').addEventListener('click', () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  let y = 10;
+  fields.forEach(field => {
+    const label = field.previousElementSibling.textContent;
+    const value = field.value || '[empty]';
+    doc.text(`${label}: ${value}`, 10, y);
+    y += 10;
+    if (y > 280) { doc.addPage(); y = 10; }
+  });
+  doc.save('PIP_Form.pdf');
+});
+</script>
+</body>
+</html>
